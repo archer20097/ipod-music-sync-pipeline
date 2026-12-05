@@ -1,0 +1,7 @@
+spotipy
+yt-dlp
+mutagen
+requests
+python-dotenv
+Pillow
+bgutil-ytdlp-pot-provider
