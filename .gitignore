@@ -1,0 +1,10 @@
+bin
+include
+lib
+playlists/**
+share
+pyvenv.cfg
+.env
+*.json
+*.log
+time_sync/ipod_timesync

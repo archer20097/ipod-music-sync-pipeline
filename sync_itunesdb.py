@@ -8,9 +8,11 @@ import shutil
 import string
 import struct
 from pathlib import Path
-from mutagen.mp3 import MP3
-from config import SOURCES, STATE_FILE
+import mutagen
+from config import SOURCES, STATE_FILE, OWNERS_NAME
 MAC_EPOCH_OFFSET = 2082844800
+
+supported_formats = [".mp3", ".m4a", ".flac", ".aac"]
 
 def mac_timestamp(unix_ts=None):
     return int((unix_ts or time.time()) + MAC_EPOCH_OFFSET)
@@ -81,7 +83,7 @@ def write_itunes_db(db_path, tracks, playlists):
     mhsd1 = mhsd1_hdr + bytes(mhlt) + mhit_blob
 
     all_ids = [t["id"] for t in tracks]
-    mhyp_list = [build_mhyp("BLOOD'S IPOD", all_ids, is_master=True)]
+    mhyp_list = [build_mhyp(str(OWNERS_NAME) + "'s IPOD", all_ids, is_master=True)]
     for pl_name, pl_ids in sorted(playlists.items()):
         if pl_ids:
             mhyp_list.append(build_mhyp(pl_name, pl_ids, is_master=False))
@@ -102,11 +104,11 @@ def write_itunes_db(db_path, tracks, playlists):
     with open(db_path, "wb") as f:
         f.write(bytes(mhbd) + mhsd1 + mhsd2)
 
-def alloc_ipod_relpath(ipod_root, used_relpaths):
+def alloc_ipod_relpath(ipod_root, used_relpaths, src_path):
     chars = string.ascii_uppercase
     while True:
         folder = f"F{random.randint(0, 49):02d}"
-        fname = "".join(random.choices(chars, k=4)) + ".mp3"
+        fname = "".join(random.choices(chars, k=4)) + src_path.suffix
         rel = f"iPod_Control/Music/{folder}/{fname}"
         if rel not in used_relpaths and not (ipod_root / rel).exists():
             used_relpaths.add(rel)
@@ -123,7 +125,10 @@ def read_mp3_meta(path):
     sample_rate = 44100
 
     try:
-        audio = MP3(path)
+        audio = mutagen.File(path)
+        if audio is None:
+           print("Audio format not supported!") 
+           sys.exit(1)
         duration_ms = int((audio.info.length or 0) * 1000)
         bitrate = int((audio.info.bitrate or 320000) / 1000)
         sample_rate = int(audio.info.sample_rate or 44100)
@@ -168,7 +173,8 @@ def sync_to_ipod(mountpoint_str):
     for lib_name, base_dir in SOURCES:
         if not base_dir.is_dir():
             continue
-        for mp3 in sorted(base_dir.rglob("*.mp3")):
+        files = [p for p in base_dir.rglob("*") if p.is_file() and p.suffix.lower() in supported_formats]
+        for mp3 in sorted(files):
             if not mp3.is_file():
                 continue
             src_str = str(mp3)
@@ -206,7 +212,7 @@ def sync_to_ipod(mountpoint_str):
         entry = state.get(src_str)
 
         if not entry or not (ipod_root / entry["relpath"]).exists():
-            relpath = entry["relpath"] if entry else alloc_ipod_relpath(ipod_root, used_relpaths)
+            relpath = entry["relpath"] if entry else alloc_ipod_relpath(ipod_root, used_relpaths, src_path)
             dest_path = ipod_root / relpath
             dest_path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src_path, dest_path)
