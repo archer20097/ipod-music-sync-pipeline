@@ -22,5 +22,5 @@ python3 -u "$SCRIPT_DIR/sync_itunesdb.py" "$MOUNTPOINT"
 
 if [[ "$(uname -s)" == "Darwin" ]]; then
     dot_clean "$MOUNTPOINT"
-    ./time_sync/ipod_timesync #this will unmount the ipod and sync time
+    sudo ./time_sync/ipod_timesync #this will unmount the ipod and sync time
 fi
