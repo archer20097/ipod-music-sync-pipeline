@@ -90,7 +90,7 @@ def _save_play_counts(play_counts):
         play_counts = {k: v for k, v in play_counts.items() if k in active_rotating or v >= DAILY_PLAY_THRESHOLD}
     PLAY_COUNTS_FILE.write_text(json.dumps(play_counts, indent=2), encoding="utf-8")
 
-def _submit_listens_batch(listens):
+def submit_listens_batch(listens):
     if not listens:
         return True
     if not LB_TOKEN:
@@ -208,7 +208,7 @@ def scrobble_apple_play_counts(mountpoint_str, play_counts):
 
     if listens:
         print(f"[ListenBrainz] Found {len(listens)} completed plays from Stock Apple OS.")
-        if _submit_listens_batch(listens):
+        if submit_listens_batch(listens):
             pc_path.unlink(missing_ok=True)
     else:
         pc_path.unlink(missing_ok=True)
@@ -314,7 +314,7 @@ def scrobble_rockbox_log(mountpoint_str, play_counts):
 
     if listens:
         print(f"[ListenBrainz] Found {len(listens)} completed plays from Rockbox.")
-        if _submit_listens_batch(listens):
+        if submit_listens_batch(listens):
             log_path.unlink(missing_ok=True)
     else:
         print("[ListenBrainz] No completed listens in Rockbox log.")
