@@ -6,7 +6,7 @@ BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
 HOME = Path.home()
-OWNERS_NAME = Path(os.getenv("OWNERS_NAME", "SOMEONE"))
+OWNERS_NAME = os.getenv("OWNERS_NAME", "MY")
 MUSIC_DIR = Path(os.getenv("MUSIC_DIR", HOME / "Music" / "MyMusic"))
 LOCAL_MUSIC_DIR = Path(os.getenv("LOCAL_MUSIC_DIR", HOME / "Music" / "LocalMusic"))
 DOWNLOADS_DIR = Path(os.getenv("DOWNLOADS_DIR", HOME / "downloads"))

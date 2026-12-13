@@ -12,7 +12,7 @@ import mutagen
 from config import SOURCES, STATE_FILE, OWNERS_NAME
 MAC_EPOCH_OFFSET = 2082844800
 
-supported_formats = [".mp3", ".m4a", ".flac", ".aac"]
+supported_formats = [".mp3", ".m4a"]
 
 def mac_timestamp(unix_ts=None):
     return int((unix_ts or time.time()) + MAC_EPOCH_OFFSET)
@@ -127,8 +127,7 @@ def read_mp3_meta(path):
     try:
         audio = mutagen.File(path)
         if audio is None:
-           print("Audio format not supported!") 
-           sys.exit(1)
+            return None
         duration_ms = int((audio.info.length or 0) * 1000)
         bitrate = int((audio.info.bitrate or 320000) / 1000)
         sample_rate = int(audio.info.sample_rate or 44100)
